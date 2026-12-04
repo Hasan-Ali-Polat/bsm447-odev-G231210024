@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, FlatList } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, FlatList, TextInput } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 const API_URL = 'https://poetrydb.org/author/William%20Shakespeare';
@@ -8,6 +8,7 @@ export default function App() {
   const [siirler, setSiirler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
+  const [arama, setArama] = useState('');
 
   useEffect(() => {
     async function siirleriGetir() {
@@ -23,6 +24,10 @@ export default function App() {
     }
     siirleriGetir();
   }, []);
+
+  const gorunenSiirler = siirler.filter((siir) =>
+    siir.title.toLowerCase().includes(arama.toLowerCase())
+  );
 
   function satirCiz({ item }) {
     const satirSayisi = Number(item.linecount);
@@ -59,8 +64,14 @@ export default function App() {
 
   return (
     <View style={styles.container}>
+      <TextInput
+        style={styles.aramaKutusu}
+        placeholder="Şiir ara..."
+        value={arama}
+        onChangeText={setArama}
+      />
       <FlatList
-        data={siirler}
+        data={gorunenSiirler}
         keyExtractor={(item, index) => item.title + index}
         renderItem={satirCiz}
       />
@@ -72,6 +83,15 @@ export default function App() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff', paddingTop: 50 },
   ortala: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  aramaKutusu: {
+    marginHorizontal: 14,
+    marginBottom: 8,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    fontSize: 15,
+  },
   satir: {
     flexDirection: 'row',
     alignItems: 'center',
