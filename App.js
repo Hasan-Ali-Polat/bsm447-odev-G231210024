@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, FlatList } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 const API_URL = 'https://poetrydb.org/author/William%20Shakespeare';
@@ -14,8 +14,6 @@ export default function App() {
       try {
         const cevap = await fetch(API_URL);
         const veri = await cevap.json();
-        console.log('Gelen şiir sayısı:', veri.length);
-        console.log('İlk şiir:', veri[0].title, '-', veri[0].linecount, 'satır');
         setSiirler(veri);
       } catch (e) {
         setHata('Şiirler yüklenemedi');
@@ -26,9 +24,26 @@ export default function App() {
     siirleriGetir();
   }, []);
 
+  function satirCiz({ item }) {
+    const satirSayisi = Number(item.linecount);
+    const kisaMi = satirSayisi <= 14;
+
+    return (
+      <View style={styles.satir}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.baslik}>{item.title}</Text>
+          <Text style={styles.altYazi}>{satirSayisi} satır</Text>
+        </View>
+        <View style={[styles.rozet, kisaMi ? styles.kisa : styles.uzun]}>
+          <Text style={styles.rozetYazi}>{kisaMi ? 'Kısa' : 'Uzun'}</Text>
+        </View>
+      </View>
+    );
+  }
+
   if (yukleniyor) {
     return (
-      <View style={styles.container}>
+      <View style={styles.ortala}>
         <ActivityIndicator size="large" />
       </View>
     );
@@ -36,7 +51,7 @@ export default function App() {
 
   if (hata) {
     return (
-      <View style={styles.container}>
+      <View style={styles.ortala}>
         <Text>{hata}</Text>
       </View>
     );
@@ -44,14 +59,30 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.baslik}>{siirler.length} şiir yüklendi</Text>
-      <Text>İlk şiir: {siirler[0].title}</Text>
+      <FlatList
+        data={siirler}
+        keyExtractor={(item, index) => item.title + index}
+        renderItem={satirCiz}
+      />
       <StatusBar style="auto" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  baslik: { fontSize: 20, fontWeight: 'bold', marginBottom: 8 },
+  container: { flex: 1, backgroundColor: '#fff', paddingTop: 50 },
+  ortala: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  satir: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  baslik: { fontSize: 16, fontWeight: '600' },
+  altYazi: { fontSize: 13, color: '#888', marginTop: 2 },
+  rozet: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+  kisa: { backgroundColor: '#d4f5dd' },
+  uzun: { backgroundColor: '#fde2c8' },
+  rozetYazi: { fontSize: 12, fontWeight: '600' },
 });
