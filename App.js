@@ -1,108 +1,47 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, FlatList, TextInput } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 
-const API_URL = 'https://poetrydb.org/author/William%20Shakespeare';
+import ListeEkrani from './screens/ListeEkrani';
+import DetayEkrani from './screens/DetayEkrani';
+import KaydedilenlerEkrani from './screens/KaydedilenlerEkrani';
 
-export default function App() {
-  const [siirler, setSiirler] = useState([]);
-  const [yukleniyor, setYukleniyor] = useState(true);
-  const [hata, setHata] = useState(null);
-  const [arama, setArama] = useState('');
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
 
-  useEffect(() => {
-    async function siirleriGetir() {
-      try {
-        const cevap = await fetch(API_URL);
-        const veri = await cevap.json();
-        setSiirler(veri);
-      } catch (e) {
-        setHata('Şiirler yüklenemedi');
-      } finally {
-        setYukleniyor(false);
-      }
-    }
-    siirleriGetir();
-  }, []);
-
-  const gorunenSiirler = siirler.filter((siir) =>
-    siir.title.toLowerCase().includes(arama.toLowerCase())
-  );
-
-  function satirCiz({ item }) {
-    const satirSayisi = Number(item.linecount);
-    const kisaMi = satirSayisi <= 14;
-
-    return (
-      <View style={styles.satir}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.baslik}>{item.title}</Text>
-          <Text style={styles.altYazi}>{satirSayisi} satır</Text>
-        </View>
-        <View style={[styles.rozet, kisaMi ? styles.kisa : styles.uzun]}>
-          <Text style={styles.rozetYazi}>{kisaMi ? 'Kısa' : 'Uzun'}</Text>
-        </View>
-      </View>
-    );
-  }
-
-  if (yukleniyor) {
-    return (
-      <View style={styles.ortala}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
-  if (hata) {
-    return (
-      <View style={styles.ortala}>
-        <Text>{hata}</Text>
-      </View>
-    );
-  }
-
+function Sekmeler() {
   return (
-    <View style={styles.container}>
-      <TextInput
-        style={styles.aramaKutusu}
-        placeholder="Şiir ara..."
-        value={arama}
-        onChangeText={setArama}
+    <Tab.Navigator>
+      <Tab.Screen
+        name="Liste"
+        component={ListeEkrani}
+        options={{
+          title: 'Shakespeare Şiirleri',
+          tabBarLabel: 'Liste',
+          tabBarIcon: ({ color, size }) => <Ionicons name="list" color={color} size={size} />,
+        }}
       />
-      <FlatList
-        data={gorunenSiirler}
-        keyExtractor={(item, index) => item.title + index}
-        renderItem={satirCiz}
+      <Tab.Screen
+        name="Kaydedilenler"
+        component={KaydedilenlerEkrani}
+        options={{
+          tabBarIcon: ({ color, size }) => <Ionicons name="bookmark" color={color} size={size} />,
+        }}
       />
-      <StatusBar style="auto" />
-    </View>
+    </Tab.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', paddingTop: 50 },
-  ortala: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  aramaKutusu: {
-    marginHorizontal: 14,
-    marginBottom: 8,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    fontSize: 15,
-  },
-  satir: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  baslik: { fontSize: 16, fontWeight: '600' },
-  altYazi: { fontSize: 13, color: '#888', marginTop: 2 },
-  rozet: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  kisa: { backgroundColor: '#d4f5dd' },
-  uzun: { backgroundColor: '#fde2c8' },
-  rozetYazi: { fontSize: 12, fontWeight: '600' },
-});
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
+        <Stack.Screen name="Detay" component={DetayEkrani} options={{ title: 'Şiir' }} />
+      </Stack.Navigator>
+      <StatusBar style="auto" />
+    </NavigationContainer>
+  );
+}
