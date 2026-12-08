@@ -28,6 +28,11 @@ export default function ListeEkrani({ navigation }) {
     siir.title.toLowerCase().includes(arama.toLowerCase())
   );
 
+  function rastgeleSiirAc() {
+    const rastgeleIndex = Math.floor(Math.random() * siirler.length);
+    navigation.navigate('Detay', { siir: siirler[rastgeleIndex] });
+  }
+
   function satirCiz({ item }) {
     const satirSayisi = Number(item.linecount);
     const kisaMi = satirSayisi <= 14;
@@ -72,6 +77,9 @@ export default function ListeEkrani({ navigation }) {
         value={arama}
         onChangeText={setArama}
       />
+      <Pressable style={styles.rastgeleDugme} onPress={rastgeleSiirAc}>
+        <Text style={styles.rastgeleYazi}>🎲 Rastgele şiir</Text>
+      </Pressable>
       <FlatList
         data={gorunenSiirler}
         keyExtractor={(item, index) => item.title + index}
@@ -93,6 +101,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     fontSize: 15,
   },
+  rastgeleDugme: {
+    marginHorizontal: 14,
+    marginBottom: 8,
+    padding: 10,
+    backgroundColor: '#4a6fa5',
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  rastgeleYazi: { color: '#fff', fontSize: 15, fontWeight: '600' },
   satir: {
     flexDirection: 'row',
     alignItems: 'center',
