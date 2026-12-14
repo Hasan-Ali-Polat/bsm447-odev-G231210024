@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, ScrollView, Pressable } from 'react-native';
+import { StyleSheet, Text, ScrollView, Pressable, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KAYIT_ANAHTARI = 'kaydedilenSiirler';
@@ -17,18 +17,35 @@ export default function DetayEkrani({ route }) {
     kontrolEt();
   }, [siir]);
 
-  async function kaydetVeyaCikar() {
+  async function kaydet() {
     const json = await AsyncStorage.getItem(KAYIT_ANAHTARI);
-    let liste = json ? JSON.parse(json) : [];
-
-    if (kayitliMi) {
-      liste = liste.filter((s) => s.title !== siir.title);
-    } else {
-      liste.push(siir);
-    }
-
+    const liste = json ? JSON.parse(json) : [];
+    liste.push(siir);
     await AsyncStorage.setItem(KAYIT_ANAHTARI, JSON.stringify(liste));
-    setKayitliMi(!kayitliMi);
+    setKayitliMi(true);
+  }
+
+  async function cikar() {
+    const json = await AsyncStorage.getItem(KAYIT_ANAHTARI);
+    const liste = json ? JSON.parse(json) : [];
+    const yeniListe = liste.filter((s) => s.title !== siir.title);
+    await AsyncStorage.setItem(KAYIT_ANAHTARI, JSON.stringify(yeniListe));
+    setKayitliMi(false);
+  }
+
+  function dugmeyeBasildi() {
+    if (!kayitliMi) {
+      kaydet();
+      return;
+    }
+    Alert.alert(
+      'Emin misiniz?',
+      `"${siir.title}" kaydedilenlerden çıkarılacak.`,
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        { text: 'Çıkar', style: 'destructive', onPress: cikar },
+      ]
+    );
   }
 
   return (
@@ -38,7 +55,7 @@ export default function DetayEkrani({ route }) {
 
       <Pressable
         style={[styles.dugme, kayitliMi && styles.dugmeKayitli]}
-        onPress={kaydetVeyaCikar}
+        onPress={dugmeyeBasildi}
       >
         <Text style={styles.dugmeYazi}>
           {kayitliMi ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
