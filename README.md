@@ -30,8 +30,8 @@ React Native + Expo ile üç ekranlı bir şiir uygulaması.
 
 ## Bağlantılar
 
-- **APK:** APK_BAGLANTISI_BURAYA
-- **Ekran kaydı:** VIDEO_BAGLANTISI_BURAYA
+- **APK:** https://expo.dev/artifacts/eas/V9fKeUlwsbCBZkJXtFRmI2ig3FdD1OAbgtgFcF-qqrI.apk
+- **Ekran kaydı:** https://youtube.com/shorts/u8i7KX8K4JI
 
 ## Çalıştırma
 
