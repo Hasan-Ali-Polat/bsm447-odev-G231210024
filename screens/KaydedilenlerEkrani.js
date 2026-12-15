@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KAYIT_ANAHTARI = 'kaydedilenSiirler';
 
-export default function KaydedilenlerEkrani() {
+export default function KaydedilenlerEkrani({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
 
   useFocusEffect(
@@ -38,10 +38,13 @@ export default function KaydedilenlerEkrani() {
   function satirCiz({ item }) {
     return (
       <View style={styles.satir}>
-        <View style={{ flex: 1 }}>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => navigation.navigate('Detay', { siir: item })}
+        >
           <Text style={styles.baslik}>{item.title}</Text>
           <Text style={styles.altYazi}>{item.linecount} satır</Text>
-        </View>
+        </Pressable>
         <Pressable style={styles.cikarDugme} onPress={() => silmeyiSor(item)}>
           <Text style={styles.cikarYazi}>Çıkar</Text>
         </Pressable>
@@ -80,6 +83,6 @@ const styles = StyleSheet.create({
   },
   baslik: { fontSize: 16, fontWeight: '600' },
   altYazi: { fontSize: 13, color: '#888', marginTop: 2 },
-  cikarDugme: { backgroundColor: '#c0392b', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 },
+  cikarDugme: { backgroundColor: '#c0392b', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, marginLeft: 10 },
   cikarYazi: { color: '#fff', fontWeight: '600' },
 });
